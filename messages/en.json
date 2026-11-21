@@ -176,7 +176,17 @@
     "privacy": "Privacy policy",
     "terms": "Terms & conditions",
     "rights": "All rights reserved.",
-    "countries": "Libya · Egypt · UAE · Tunisia · Morocco · Saudi Arabia"
+    "countries": "Libya · Egypt · UAE · Tunisia · Morocco · Saudi Arabia",
+    "network": {
+      "title": "Our network",
+      "domains": {
+        "main": "Main platform",
+        "explore": "Explore properties",
+        "market": "Market stats",
+        "order": "List your property",
+        "hotel": "Hospitality gateway"
+      }
+    }
   },
   "notFound": {
     "title": "Page not found",

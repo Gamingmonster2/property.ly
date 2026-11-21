@@ -1,7 +1,15 @@
 import { getTranslations } from "next-intl/server";
 import { connection } from "next/server";
-import { Building2 } from "lucide-react";
+import { Building2, Globe2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+
+const NETWORK_DOMAINS = [
+  { domain: "property.ly", descKey: "main" },
+  { domain: "explore.ly", descKey: "explore" },
+  { domain: "market.com.ly", descKey: "market" },
+  { domain: "order.com.ly", descKey: "order" },
+  { domain: "hotel.com.ly", descKey: "hotel" },
+] as const;
 
 export async function SiteFooter() {
   // Prerendered with Cache Components: reading the current year is
@@ -76,6 +84,33 @@ export async function SiteFooter() {
               ))}
             </ul>
           </div>
+        </div>
+
+        {/* Brand network — our other domains */}
+        <div className="border-t pt-8">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Globe2 className="size-4 text-gold" />
+            {t("network.title")}
+          </h3>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {NETWORK_DOMAINS.map((item) => (
+              <li key={item.domain}>
+                <a
+                  href={`https://${item.domain}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block rounded-xl border bg-card p-3 transition-colors hover:border-gold/50"
+                >
+                  <p className="text-sm font-bold text-foreground group-hover:text-gold">
+                    {item.domain}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t(`network.domains.${item.descKey}`)}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
