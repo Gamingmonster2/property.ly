@@ -1,5 +1,23 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AddListingForm } from "@/components/add-listing-form";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/add-listing">): Promise<Metadata> {
+  const { locale } = await params;
+  const isAr = locale === "ar";
+  return buildPageMetadata({
+    locale,
+    path: "/add-listing",
+    title: isAr ? "أضف عقارك مجاناً" : "List your property free",
+    description: isAr
+      ? "انشر إعلان عقارك مجاناً خلال دقيقتين — بدون عمولة، ويظهر فوراً لآلاف الباحثين."
+      : "Publish your property ad free in two minutes — no commission, visible instantly to thousands of searchers.",
+    noindex: true,
+  });
+}
 
 export default function AddListingPage() {
   return (

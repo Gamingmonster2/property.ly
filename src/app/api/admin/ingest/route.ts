@@ -61,6 +61,52 @@ export async function GET(request: Request) {
   return NextResponse.json({ listings: results });
 }
 
+// Deletes listings (and their images) by external_id — used by the daily
+// cleanup job to remove ads that were taken down on the source site.
+export async function DELETE(request: Request) {
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  const db = await getDB();
+  if (!db) {
+    return NextResponse.json({ error: "database_unavailable" }, { status: 503 });
+  }
+
+  let body: { external_ids?: string[] };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  }
+  const ids = (body.external_ids ?? [])
+    .map((x) => String(x))
+    .filter(Boolean)
+    .slice(0, 500);
+  if (ids.length === 0) {
+    return NextResponse.json({ ok: true, deleted: 0 });
+  }
+
+  let deleted = 0;
+  // D1 allows max 100 bound params — process in chunks of 50
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const ph = chunk.map(() => "?").join(",");
+    await db
+      .prepare(
+        `DELETE FROM images WHERE listing_id IN (SELECT id FROM listings WHERE external_id IN (${ph}))`
+      )
+      .bind(...chunk)
+      .run();
+    const res = await db
+      .prepare(`DELETE FROM listings WHERE external_id IN (${ph})`)
+      .bind(...chunk)
+      .run();
+    deleted += res.meta?.changes ?? 0;
+  }
+
+  return NextResponse.json({ ok: true, deleted });
+}
+
 export async function POST(request: Request) {
   if (!(await isAuthorized(request))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });

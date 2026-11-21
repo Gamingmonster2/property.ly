@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { PropertyCard } from "@/components/property-card";
 import { FiltersBar } from "@/components/filters-bar";
 import { getListings } from "@/lib/listings";
 import { seedCards } from "@/lib/seed";
-import { cities } from "@/data/cities";
+import { cities, getCity } from "@/data/cities";
+import { SITE, buildPageMetadata, listingImageUrl } from "@/lib/metadata";
 import type { ListingCard } from "@/lib/types";
 
 const PAGE_SIZE = 24;
@@ -25,11 +26,49 @@ function filterSeed(items: ListingCard[], params: Record<string, string>) {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/properties">): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    title: locale === "ar" ? "تصفح العقارات" : "Browse properties",
-  };
+  const sp = await searchParams;
+  const isAr = locale === "ar";
+  const purpose = String(sp.purpose ?? "any");
+  const cityKey = String(sp.city ?? "all");
+
+  const purposeLabel =
+    purpose === "sale"
+      ? isAr
+        ? "للبيع"
+        : "for sale"
+      : purpose === "rent"
+        ? isAr
+          ? "للإيجار"
+          : "for rent"
+        : null;
+
+  const city = getCity(cityKey !== "all" ? cityKey : null);
+  const cityLabel = city ? (isAr ? city.ar : city.en) : null;
+
+  const segments = [
+    isAr ? "عقارات" : "Properties",
+    cityLabel,
+    purposeLabel,
+  ].filter(Boolean);
+
+  const title = segments.join(" ") + (isAr ? " على Property.ly" : " on Property.ly");
+  const description = isAr
+    ? `تصفح ${cityLabel ? `عقارات ${cityLabel} ` : "أحدث العقارات "}${purposeLabel ? `(${purposeLabel}) ` : ""}بالصور والأسعار — أضف إعلانك مجاناً.`
+    : `Browse ${cityLabel ? `properties in ${cityLabel} ` : "the latest properties "}${purposeLabel ? `(${purposeLabel}) ` : ""}with photos and prices — list yours for free.`;
+
+  return buildPageMetadata({
+    locale,
+    path: "/properties",
+    title,
+    description,
+    image: SITE.defaultImage,
+    keywords: isAr
+      ? ["عقارات", "للبيع", "للإيجار", "شقق", "فلل"]
+      : ["properties", "for sale", "for rent", "apartments", "villas"],
+  });
 }
 
 export default async function PropertiesPage({
@@ -62,8 +101,26 @@ export default async function PropertiesPage({
   const count = items.length;
   const hasNext = count === PAGE_SIZE;
 
+  // ItemList JSON-LD — makes each result a semantically independent entity
+  const locale = await getLocale();
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE.url}/${locale}/property/${item.slug}`,
+      name: locale === "ar" ? item.titleAr : item.titleEn,
+      image: item.imageId ? listingImageUrl(item.imageId) : item.image,
+    })),
+  };
+
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+      />
       <BlurFade inView>
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
           {browseT("title")}

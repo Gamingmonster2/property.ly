@@ -9,6 +9,7 @@ export interface Article {
   image: string;
   category: string;
   date: string;
+  dateISO: string;
   readTime: number;
   content: string[];
 }
@@ -27,6 +28,7 @@ export const articles: Article[] = [
     image: pexels(106399),
     category: "دليل المشتري",
     date: "15 نوفمبر 2026",
+    dateISO: "2026-11-15",
     readTime: 6,
     content: [
       "شراء أول منزل هو أكبر قرار مالي يتخذه معظم الناس في حياتهم، وفي السوق الليبي تحديداً تزداد أهمية التخطيط المسبق بسبب تنوع أساليب البيع واختلاف أسعار المناطق. قبل أي خطوة، حدد ميزانية واقعية تشمل سعر العقار والرسوم القانونية وتكاليف الصيانة المستقبلية، ولا تنسَ تخصيص احتياطي طوارئ لا يقل عن 10% من قيمة الشراء.",
@@ -44,6 +46,7 @@ export const articles: Article[] = [
     image: pexels(439391),
     category: "استثمار",
     date: "12 نوفمبر 2026",
+    dateISO: "2026-11-12",
     readTime: 7,
     content: [
       "يشهد سوق العقارات في الشرق الأوسط تحولاً ملحوظاً مع تسارع مشاريع البنية التحتية ونمو الطلب السكاني. تتصدر دبي القائمة بفضل بيئتها التنظيمية المتطورة وعوائدها الإيجارية المستقرة التي تتراوح بين 5% و7%، إضافة إلى سهولة البيع والشراء للمستثمرين الأجانب.",
@@ -61,6 +64,7 @@ export const articles: Article[] = [
     image: pexels(1571460),
     category: "نصائح مالية",
     date: "9 نوفمبر 2026",
+    dateISO: "2026-11-09",
     readTime: 5,
     content: [
       "السؤال الأبدي الذي يواجه كل أسرة: هل نستمر في دفع الإيجار أم نتحمل عبء الشراء؟ الإجابة ليست واحدة للجميع، فهي تعتمد على مدة الإقامة المتوقعة، والاستقرار الوظيفي، ومعدل نمو أسعار العقارات في مدينتك.",
@@ -78,6 +82,7 @@ export const articles: Article[] = [
     image: pexels(271624),
     category: "نصائح عملية",
     date: "5 نوفمبر 2026",
+    dateISO: "2026-11-05",
     readTime: 4,
     content: [
       "عقد الإيجار وثيقة ملزمة تحكم علاقتك بالمالك لسنوات، ومع ذلك يوقّعها كثيرون دون قراءة متأنية. ابدأ بفحص مدة العقد وشروط التجديد: هل التجديد تلقائي أم يتطلب إخطاراً مسبقاً؟ وما هي نسبة الزيادة المسموحة عند التجديد؟ هذه البنود تحدد استقرارك المستقبلي.",
@@ -95,6 +100,7 @@ export const articles: Article[] = [
     image: pexels(323780),
     category: "دليل المشتري",
     date: "2 نوفمبر 2026",
+    dateISO: "2026-11-02",
     readTime: 5,
     content: [
       "قبل أن تدفع في أي عقار، اعرف قيمته الحقيقية. الطريقة الأبسط والأدق هي المقارنة المباشرة: اجمع أسعار ثلاثة عقارات مماثلة على الأقل في الحي نفسه — نفس المساحة، نفس عدد الغرف، ونفس مستوى التشطيب — ثم احسب متوسط سعر المتر المربع.",
@@ -114,6 +120,7 @@ export const articles: Article[] = [
     image: pexels(276724),
     category: "Investment",
     date: "Nov 14, 2026",
+    dateISO: "2026-11-14",
     readTime: 6,
     content: [
       "Smart home technology is no longer a gimmick — it is a legitimate value driver in real estate markets around the world. But not all smart features are created equal. Security systems with remote monitoring, smart thermostats, and energy-efficient lighting consistently top buyers' wish lists because they save money every month, not just impress during a viewing.",
@@ -131,6 +138,7 @@ export const articles: Article[] = [
     image: pexels(1643383),
     category: "Selling tips",
     date: "Nov 11, 2026",
+    dateISO: "2026-11-11",
     readTime: 5,
     content: [
       "Buyers decide within the first few minutes of a viewing whether a property feels like home. Staging is not about expensive furniture — it is about helping buyers picture their own life in the space. Start by removing half of what you own: decluttered rooms look up to 15% larger in photographs, and photos are where modern buyers form their first impression.",
@@ -148,6 +156,7 @@ export const articles: Article[] = [
     image: pexels(280222),
     category: "Market insights",
     date: "Nov 8, 2026",
+    dateISO: "2026-11-08",
     readTime: 7,
     content: [
       "Real estate never moves in a straight line. Markets cycle through four phases — recovery, expansion, hyper-supply, and recession — each with its own signals and opportunities. Understanding where your local market sits in this cycle is often more important than any single headline or price index.",
@@ -165,6 +174,7 @@ export const articles: Article[] = [
     image: pexels(259588),
     category: "Buyer's guide",
     date: "Nov 4, 2026",
+    dateISO: "2026-11-04",
     readTime: 5,
     content: [
       "Every buyer of new property faces the same fork in the road: buy off-plan and lock in today's price, or wait for completion and pay a premium for certainty. Off-plan purchases typically come in 15–30% below the price of an equivalent ready unit, with flexible payment plans spread over the construction period — a structure that makes ownership accessible to first-time buyers.",
@@ -182,6 +192,7 @@ export const articles: Article[] = [
     image: pexels(1396122),
     category: "Buyer's guide",
     date: "Nov 1, 2026",
+    dateISO: "2026-11-01",
     readTime: 8,
     content: [
       "Cross-border property purchases are booming across the Middle East, and for good reason — they offer diversification, rental income in stronger currencies, and lifestyle options. But distance multiplies every risk, from legal pitfalls to maintenance headaches. A disciplined checklist is your best insurance.",

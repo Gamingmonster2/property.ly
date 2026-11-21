@@ -160,7 +160,7 @@ export async function getListingImages(
 
 export async function getListingDetail(
   slug: string
-): Promise<{ card: ListingCard; imageIds: number[] } | null> {
+): Promise<{ card: ListingCard; imageIds: number[]; createdAt: string } | null> {
   const db = await getDB();
   if (!db) return null;
 
@@ -179,6 +179,7 @@ export async function getListingDetail(
   return {
     card: mapRow(row, imgs.results[0] ?? null, false),
     imageIds: imgs.results.map((i) => i.id),
+    createdAt: row.created_at,
   };
 }
 

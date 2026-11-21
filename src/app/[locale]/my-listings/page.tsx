@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -9,6 +10,23 @@ import type { ImageRow, ListingRow } from "@/lib/db";
 import { PropertyCard } from "@/components/property-card";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/my-listings">): Promise<Metadata> {
+  const { locale } = await params;
+  const isAr = locale === "ar";
+  return buildPageMetadata({
+    locale,
+    path: "/my-listings",
+    title: isAr ? "إعلاناتي" : "My listings",
+    description: isAr
+      ? "إدارة إعلاناتك العقارية المنشورة على Property.ly."
+      : "Manage your property listings published on Property.ly.",
+    noindex: true,
+  });
+}
 
 export default async function MyListingsPage() {
   const cookieStore = await cookies();

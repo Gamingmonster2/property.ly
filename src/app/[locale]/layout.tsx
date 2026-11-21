@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { routing } from "@/i18n/routing";
+import { SITE } from "@/lib/metadata";
 import "../globals.css";
 
 const cairo = Cairo({
@@ -31,15 +32,33 @@ export async function generateMetadata({
   params,
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
+  const isAr = locale === "ar";
   return {
+    metadataBase: new URL(SITE.url),
     title: {
-      default: locale === "ar" ? "بروبرتي.لاي | بوابتك العقارية" : "Property.ly | Your Property Gateway",
-      template: locale === "ar" ? "%s | بروبرتي.لاي" : "%s | Property.ly",
+      default: isAr ? "بروبرتي.لاي | بوابتك العقارية" : "Property.ly | Your Property Gateway",
+      template: isAr ? "%s | بروبرتي.لاي" : "%s | Property.ly",
     },
-    description:
-      locale === "ar"
-        ? "منصة عقارية ثنائية اللغة للبيع والإيجار في ليبيا والشرق الأوسط"
-        : "A bilingual real estate platform for sale and rent across Libya and the Middle East",
+    description: isAr
+      ? "منصة عقارية ثنائية اللغة للبيع والإيجار في ليبيا والشرق الأوسط"
+      : "A bilingual real estate platform for sale and rent across Libya and the Middle East",
+    openGraph: {
+      siteName: isAr ? SITE.nameAr : SITE.name,
+      locale: isAr ? "ar_LY" : "en_US",
+      type: "website",
+      images: [
+        {
+          url: SITE.defaultImage,
+          width: 1200,
+          height: 630,
+          alt: isAr ? SITE.nameAr : SITE.name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [SITE.defaultImage],
+    },
   };
 }
 

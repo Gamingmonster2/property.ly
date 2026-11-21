@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { getLocale } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { GlassCard } from "@/components/glass-card";
 import { getArticlesByLocale } from "@/data/articles";
+import { SITE, buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog">): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    title: locale === "ar" ? "المدونة" : "Blog",
-  };
+  const isAr = locale === "ar";
+  return buildPageMetadata({
+    locale,
+    path: "/blog",
+    title: isAr ? "المدونة العقارية" : "Real Estate Blog",
+    description: isAr
+      ? "مقالات وأدلة عملية عن شراء وبيع وإيجار العقارات في ليبيا والشرق الأوسط."
+      : "Practical articles and guides on buying, selling and renting property across Libya and the Middle East.",
+    image: SITE.defaultImage,
+    keywords: isAr
+      ? ["مدونة عقارية", "نصائح عقارية", "استثمار عقاري"]
+      : ["real estate blog", "property tips", "property investment"],
+  });
 }
 
 export default async function BlogPage() {

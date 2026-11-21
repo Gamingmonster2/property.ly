@@ -6,6 +6,7 @@ import { CalendarDays, Clock } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { getArticleBySlug } from "@/data/articles";
+import { SITE, buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
   params,
@@ -13,10 +14,16 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const article = getArticleBySlug(locale, slug);
   if (!article) return { title: "Property.ly" };
-  return {
+  return buildPageMetadata({
+    locale,
+    path: `/blog/${slug}`,
     title: article.title,
     description: article.excerpt,
-  };
+    image: article.image,
+    imageWidth: 1200,
+    imageHeight: 630,
+    type: "article",
+  });
 }
 
 export default async function ArticlePage({
@@ -28,8 +35,41 @@ export default async function ArticlePage({
 
   const t = await getTranslations("blog");
 
+  // Article JSON-LD for semantic indexing
+  const canonicalUrl = `${SITE.url}/${locale}/blog/${slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt,
+    image: [article.image],
+    datePublished: article.dateISO,
+    dateModified: article.dateISO,
+    inLanguage: locale === "ar" ? "ar" : "en",
+    url: canonicalUrl,
+    author: {
+      "@type": "Organization",
+      name: SITE.name,
+      url: SITE.url,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE.name,
+      url: SITE.url,
+      logo: {
+        "@type": "ImageObject",
+        url: SITE.defaultImage,
+      },
+    },
+    mainEntityOfPage: canonicalUrl,
+  };
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <Link
         href="/blog"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

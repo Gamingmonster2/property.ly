@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  scrape:
+  refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -22,3 +22,10 @@ jobs:
         env:
           ADMIN_INGEST_KEY: ${{ secrets.ADMIN_INGEST_KEY }}
           INGEST_URL: https://property.ly/api/admin/ingest
+
+      - name: Clean up stale & removed listings
+        run: node scripts/cleanup-listings.mjs
+        env:
+          ADMIN_INGEST_KEY: ${{ secrets.ADMIN_INGEST_KEY }}
+          INGEST_URL: https://property.ly/api/admin/ingest
+          MAX_AGE_DAYS: "30"

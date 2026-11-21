@@ -15,18 +15,49 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getListingDetail } from "@/lib/listings";
 import { formatNumber, formatPrice } from "@/lib/format";
+import { SITE, buildPageMetadata, listingImageUrl } from "@/lib/metadata";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/property/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const detail = await getListingDetail(slug);
-  if (!detail) return { title: "Property.ly" };
-  return {
-    title: detail.card.titleAr || detail.card.titleEn,
-    description:
-      detail.card.descriptionAr?.slice(0, 160) ?? detail.card.titleAr,
-  };
+  if (!detail) {
+    return { title: "Property.ly" };
+  }
+
+  const { card, imageIds } = detail;
+  const isAr = locale === "ar";
+  const title = isAr ? card.titleAr : card.titleEn;
+  const city = isAr ? card.cityAr : card.cityEn;
+  const country = isAr ? card.countryAr : card.countryEn;
+  const purpose = card.purpose === "sale" ? (isAr ? "للبيع" : "for sale") : isAr ? "للإيجار" : "for rent";
+  const price =
+    card.price != null && card.currency
+      ? formatPrice(card.price, card.currency, locale)
+      : null;
+
+  const descriptionParts = [
+    title,
+    `${purpose}${city ? ` — ${city}` : ""}${country ? `، ${country}` : ""}`,
+    price ? `${isAr ? "السعر" : "Price"}: ${price}` : null,
+    card.areaSqm ? `${isAr ? "المساحة" : "Area"}: ${card.areaSqm} m²` : null,
+  ].filter(Boolean);
+  const description = descriptionParts.join(". ") + ".";
+
+  return buildPageMetadata({
+    locale,
+    path: `/property/${slug}`,
+    title,
+    description: description.slice(0, 200),
+    image: imageIds.length > 0 ? listingImageUrl(imageIds[0]) : null,
+    imageWidth: 640,
+    imageHeight: 480,
+    type: "website",
+    keywords: isAr
+      ? ["عقار", city, purpose, card.typeAr]
+      : ["property", city, purpose, card.typeEn],
+  });
 }
 
 export default async function PropertyDetailPage({
@@ -37,7 +68,7 @@ export default async function PropertyDetailPage({
 
   if (!detail) notFound();
 
-  const { card, imageIds } = detail;
+  const { card, imageIds, createdAt } = detail;
   const isAr = locale === "ar";
   const t = await getTranslations("detail");
   const featuredT = await getTranslations("featured");
@@ -58,8 +89,69 @@ export default async function PropertyDetailPage({
     ? `https://wa.me/${phoneDigits.replace(/^\+/, "")}`
     : null;
 
+  // JSON-LD: RealEstateListing + BreadcrumbList — semantic identity for deep links
+  const canonicalUrl = `${SITE.url}/${locale}/property/${slug}`;
+  const listingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: title,
+    url: canonicalUrl,
+    image: imageIds.slice(0, 4).map((id) => listingImageUrl(id)),
+    description: description?.slice(0, 300) ?? title,
+    datePosted: createdAt.includes("T") ? createdAt : createdAt.replace(" ", "T") + "Z",
+    offers: card.price != null && card.currency
+      ? {
+          "@type": "Offer",
+          price: card.price,
+          priceCurrency: card.currency,
+          availability: "https://schema.org/InStock",
+          url: canonicalUrl,
+        }
+      : undefined,
+    address:
+      city || country
+        ? {
+            "@type": "PostalAddress",
+            addressLocality: city,
+            addressCountry: country,
+          }
+        : undefined,
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: isAr ? "الرئيسية" : "Home",
+        item: `${SITE.url}/${locale}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: isAr ? "عقارات" : "Properties",
+        item: `${SITE.url}/${locale}/properties`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: title,
+        item: canonicalUrl,
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       {/* Breadcrumb-ish back link */}
       <Link
         href="/properties"
