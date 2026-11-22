@@ -60,6 +60,40 @@ export function mapListingRow(
   return mapRow(row, image, true);
 }
 
+/**
+ * Runs a custom SELECT on listings and returns mapped cards with their
+ * cover images (used by dashboard: favorites, history, my listings).
+ */
+export async function getCardsBySql(
+  sql: string,
+  params: unknown[] = []
+): Promise<ListingCard[]> {
+  const db = await getDB();
+  if (!db) return [];
+  const { results } = await db
+    .prepare(sql)
+    .bind(...params)
+    .all<ListingRow>();
+  if (results.length === 0) return [];
+
+  const ids = results.map((r) => r.id);
+  const placeholders = ids.map(() => "?").join(",");
+  const imgs = await db
+    .prepare(
+      `SELECT * FROM images WHERE listing_id IN (${placeholders}) ORDER BY listing_id, position`
+    )
+    .bind(...ids)
+    .all<ImageRow>();
+  const firstImage = new Map<number, ImageRow>();
+  for (const img of imgs.results) {
+    if (!firstImage.has(img.listing_id)) firstImage.set(img.listing_id, img);
+  }
+
+  return results.map((row) =>
+    mapListingRow(row, firstImage.get(row.id) ?? null)
+  );
+}
+
 export async function getListings(
   filters: ListingFilters = {}
 ): Promise<ListingCard[]> {

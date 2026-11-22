@@ -13,6 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { FavoriteButton } from "@/components/favorite-button";
+import { TrackView } from "@/components/track-view";
 import { getListingDetail } from "@/lib/listings";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { SITE, buildPageMetadata, listingImageUrl } from "@/lib/metadata";
@@ -163,23 +165,32 @@ export default async function PropertyDetailPage({
       <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
         {/* Main column */}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              className={
-                card.purpose === "sale"
-                  ? "bg-gold text-navy-deep"
-                  : "bg-primary text-primary-foreground"
-              }
-            >
-              {card.purpose === "sale"
-                ? featuredT("saleBadge")
-                : featuredT("rentBadge")}
-            </Badge>
-            <Badge variant="outline">{type}</Badge>
-            {card.sourceName && (
-              <Badge variant="secondary" className="text-[10px]">
-                {t("scrapedListing")} {card.sourceName}
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                className={
+                  card.purpose === "sale"
+                    ? "bg-gold text-navy-deep"
+                    : "bg-primary text-primary-foreground"
+                }
+              >
+                {card.purpose === "sale"
+                  ? featuredT("saleBadge")
+                  : featuredT("rentBadge")}
               </Badge>
+              <Badge variant="outline">{type}</Badge>
+              {card.sourceName && (
+                <Badge variant="secondary" className="text-[10px]">
+                  {t("scrapedListing")} {card.sourceName}
+                </Badge>
+              )}
+            </div>
+            {Number.isInteger(Number(card.id)) && (
+              <FavoriteButton
+                listingId={Number(card.id)}
+                variant="detail"
+                className="shrink-0"
+              />
             )}
           </div>
 
@@ -354,6 +365,10 @@ export default async function PropertyDetailPage({
           </div>
         </aside>
       </div>
+
+      {Number.isInteger(Number(card.id)) && (
+        <TrackView listingId={Number(card.id)} />
+      )}
     </div>
   );
 }

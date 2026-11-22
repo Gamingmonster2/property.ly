@@ -107,9 +107,9 @@ export function SiteHeader() {
                   className="justify-start text-base"
                   onClick={() => setOpen(false)}
                   nativeButton={false}
-                  render={<Link href="/my-listings" />}
+                  render={<Link href="/dashboard" />}
                 >
-                  {t("auth.myListings")}
+                  {t("auth.dashboard")}
                 </Button>
                 <Button
                   className="mt-4 gap-2"

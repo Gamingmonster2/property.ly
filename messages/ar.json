@@ -125,6 +125,25 @@
     "readingTime": "دقائق قراءة",
     "back": "العودة للمدونة"
   },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "myListings": "إعلاناتي",
+    "favorites": "المفضلة",
+    "recentViews": "آخر المشاهدات",
+    "addNew": "أضف إعلاناً",
+    "statsListings": "إعلاناتي",
+    "statsFavorites": "في المفضلة",
+    "statsViews": "مشاهدة",
+    "emptyListings": "لم تنشر أي إعلان بعد",
+    "emptyFavorites": "لم تضف أي إعلان للمفضلة بعد",
+    "emptyFavoritesHint": "اضغط على أيقونة القلب في أي إعلان لحفظه هنا",
+    "emptyViews": "لا توجد مشاهدات بعد",
+    "emptyViewsHint": "تصفح العقارات وسيظهر آخر ما شاهدته هنا تلقائياً",
+    "favorite": "أضف للمفضلة",
+    "loginToFavorite": "سجّل دخولك أولاً لحفظ الإعلانات في المفضلة",
+    "addedToFavorites": "أُضيف للمفضلة ❤️",
+    "removedFromFavorites": "أُزيل من المفضلة"
+  },
   "auth": {
     "signIn": "تسجيل الدخول",
     "register": "إنشاء حساب",
@@ -147,6 +166,7 @@
     "loggedIn": "تم تسجيل الدخول بنجاح",
     "logout": "خروج",
     "myListings": "إعلاناتي",
+    "dashboard": "لوحتي",
     "welcome": "أهلاً",
     "addNew": "أضف إعلاناً جديداً",
     "noListings": "لم تنشر أي إعلان بعد",

@@ -36,7 +36,7 @@ export function RegisterForm() {
         return;
       }
       toast.success(t("registered"));
-      router.push("/add-listing");
+      router.push("/dashboard");
     } catch {
       toast.error(t("errorTitle"));
     } finally {

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { BorderBeam } from "@/components/ui/border-beam";
+import { FavoriteButton } from "@/components/favorite-button";
 import type { ListingCard } from "@/lib/types";
 import { formatNumber, formatPrice } from "@/lib/format";
 
@@ -63,15 +64,20 @@ export function PropertyCard({ property }: { property: ListingCard }) {
             >
               {property.purpose === "sale" ? t("saleBadge") : t("rentBadge")}
             </Badge>
-            {property.featured && (
-              <Badge
-                variant="secondary"
-                className="gap-1 bg-background/85 backdrop-blur"
-              >
-                <Star className="size-3 fill-gold text-gold" />
-                {t("featuredBadge")}
-              </Badge>
-            )}
+            <div className="flex flex-col items-end gap-2">
+              {property.featured && (
+                <Badge
+                  variant="secondary"
+                  className="gap-1 bg-background/85 backdrop-blur"
+                >
+                  <Star className="size-3 fill-gold text-gold" />
+                  {t("featuredBadge")}
+                </Badge>
+              )}
+              {Number.isInteger(Number(property.id)) && (
+                <FavoriteButton listingId={Number(property.id)} variant="card" />
+              )}
+            </div>
           </div>
         </div>
 

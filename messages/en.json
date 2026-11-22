@@ -125,6 +125,25 @@
     "readingTime": "min read",
     "back": "Back to blog"
   },
+  "dashboard": {
+    "title": "Dashboard",
+    "myListings": "My listings",
+    "favorites": "Favorites",
+    "recentViews": "Recently viewed",
+    "addNew": "Add a listing",
+    "statsListings": "My listings",
+    "statsFavorites": "Favorites",
+    "statsViews": "Views",
+    "emptyListings": "You haven't published any listings yet",
+    "emptyFavorites": "No favorites yet",
+    "emptyFavoritesHint": "Tap the heart icon on any listing to save it here",
+    "emptyViews": "No views yet",
+    "emptyViewsHint": "Browse properties and your latest views will appear here automatically",
+    "favorite": "Add to favorites",
+    "loginToFavorite": "Sign in first to save listings to your favorites",
+    "addedToFavorites": "Added to favorites ❤️",
+    "removedFromFavorites": "Removed from favorites"
+  },
   "auth": {
     "signIn": "Sign in",
     "register": "Create account",
@@ -147,6 +166,7 @@
     "loggedIn": "Signed in successfully",
     "logout": "Sign out",
     "myListings": "My listings",
+    "dashboard": "Dashboard",
     "welcome": "Welcome",
     "addNew": "Add a new listing",
     "noListings": "You haven't published any listings yet",

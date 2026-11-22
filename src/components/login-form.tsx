@@ -35,7 +35,7 @@ export function LoginForm() {
         return;
       }
       toast.success(t("loggedIn"));
-      router.push("/add-listing");
+      router.push("/dashboard");
     } catch {
       toast.error(t("errorTitle"));
     } finally {

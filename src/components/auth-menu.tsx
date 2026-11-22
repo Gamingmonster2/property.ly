@@ -57,10 +57,10 @@ export function AuthMenu() {
           size="sm"
           className="hidden gap-2 md:inline-flex"
           nativeButton={false}
-          render={<Link href="/my-listings" />}
+          render={<Link href="/dashboard" />}
         >
           <FolderHeart className="size-4" />
-          {t("myListings")}
+          {t("dashboard")}
         </Button>
         <Button
           variant="ghost"
