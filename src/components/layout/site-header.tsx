@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, Menu, Plus } from "lucide-react";
+import { Building2, Menu, Plus, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -110,6 +110,16 @@ export function SiteHeader() {
                   render={<Link href="/dashboard" />}
                 >
                   {t("auth.dashboard")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="justify-start text-base text-gold"
+                  onClick={() => setOpen(false)}
+                  nativeButton={false}
+                  render={<Link href="/admin" />}
+                >
+                  <ShieldCheck className="size-4" />
+                  {t("admin.title")}
                 </Button>
                 <Button
                   className="mt-4 gap-2"
