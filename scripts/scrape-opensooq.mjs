@@ -7,15 +7,21 @@
 //  - keeps source attribution (source_name + source_url) on every listing
 //  - only ads from the last ~7 days
 //
-// Usage:  node scripts/scrape-opensooq.mjs [maxListings] [--dry]
+// Usage:
+//   node scripts/scrape-opensooq.mjs [maxListings] [--dry] [--out <file>]
+//
+// --out writes the raw collected listings to a JSON file so the review and
+// publish stages can run independently (see review-listings.mjs / publish-listings.mjs).
 
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const MAX_LISTINGS = Number(process.argv[2] ?? 100);
 const DRY = process.argv.includes("--dry");
+const OUT_INDEX = process.argv.indexOf("--out");
+const OUT_FILE = OUT_INDEX >= 0 ? process.argv[OUT_INDEX + 1] : null;
 
 const INGEST_URL =
   process.env.INGEST_URL ?? "https://property.ly/api/admin/ingest";
@@ -111,6 +117,7 @@ const CITY_MAP = {
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const jitter = (ms) => Math.floor(ms * (0.8 + Math.random() * 0.5));
 
 function decodeEntities(s) {
   return s
@@ -169,7 +176,7 @@ function stripTags(html) {
   return decodeEntities(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 }
 
-async function fetchPage(url, attempt = 0) {
+async function fetchPage(url, attempt = 0, shellRetries = 0) {
   const res = await fetch(url, {
     headers: {
       "user-agent": UA,
@@ -185,12 +192,20 @@ async function fetchPage(url, attempt = 0) {
         `   throttled (${res.status}) — waiting ${Math.round(wait / 1000)}s, retry ${attempt + 1}/3`
       );
       await sleep(wait);
-      return fetchPage(url, attempt + 1);
+      return fetchPage(url, attempt + 1, shellRetries);
     }
     throw new Error(`blocked (${res.status}) — giving up on this page`);
   }
   if (!res.ok) return "";
-  return res.text();
+  const html = await res.text();
+
+  // OpenSooq intermittently serves a JS shell without the listing cards.
+  // Detect that and retry quickly instead of silently collecting zero ads.
+  if (!html.includes("data-id1=") && shellRetries < 4) {
+    await sleep(jitter(1200));
+    return fetchPage(url, attempt, shellRetries + 1);
+  }
+  return html;
 }
 
 function parseCards(html, country) {
@@ -220,9 +235,20 @@ function parseCard(chunk, country) {
   if (!externalId) return null;
 
   const href = attr("href");
-  const img = chunk.match(/<img\s+src="([^"]+)"\s+alt="([^"]*)"[\s\S]*?class="h-full/);
-  const imageUrl = img ? img[1] : null;
-  const title = (img ? img[2] : null) || stripTags(chunk.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? "");
+  // Attribute order varies across cards — scan every <img> and take the first
+  // real listing photo (the icon sprites live on a different CDN host).
+  let imageUrl = null;
+  let imageAlt = "";
+  for (const m of chunk.matchAll(/<img\s+([^>]*?)\/?>/gi)) {
+    const tag = m[1];
+    const src = tag.match(/src="([^"]+)"/)?.[1];
+    if (!src || !/opensooq-images/i.test(src)) continue;
+    imageUrl = src;
+    imageAlt = decodeEntities(tag.match(/alt="([^"]*)"/)?.[1] ?? "");
+    break;
+  }
+  const h2 = stripTags(chunk.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? "");
+  const title = h2 || imageAlt;
 
   const priceText = stripTags(
     chunk.match(/text-\[#c62828\][^"]*">([\s\S]*?)<\/span>/)?.[1] ?? ""
@@ -315,7 +341,9 @@ async function main() {
         await sleep(jitter(2500));
       }
     }
-    if (all.length >= MAX_LISTINGS * 1.5) break;
+    // Collect across every country before capping — a country visited early
+    // must not crowd out the rest of the MENA coverage in the final batch.
+    if (all.length >= MAX_LISTINGS * 10) break;
   }
 
   // Dedupe by external id, keep order (newest first per source)
@@ -330,6 +358,7 @@ async function main() {
   console.log(`\nTotal unique recent listings: ${final.length}`);
   if (final.length === 0) {
     console.log(blocked ? "Stopped early — possible block." : "Nothing to ingest.");
+    if (OUT_FILE) writeFileSync(OUT_FILE, "[]", "utf8");
     return;
   }
 
@@ -338,11 +367,20 @@ async function main() {
   for (const c of final) dist[c.country_en] = (dist[c.country_en] ?? 0) + 1;
   console.log("Distribution:", dist);
 
+  if (OUT_FILE) {
+    writeFileSync(OUT_FILE, JSON.stringify(final, null, 2), "utf8");
+    console.log(`\nWrote ${final.length} raw listings → ${OUT_FILE}`);
+  }
+
   if (DRY) {
     console.log("DRY run — sample:");
     for (const c of final.slice(0, 3)) {
       console.log(JSON.stringify(c, null, 2));
     }
+    return;
+  }
+  if (OUT_FILE && process.argv.includes("--collect-only")) {
+    console.log("Collect-only mode — ingestion skipped.");
     return;
   }
 

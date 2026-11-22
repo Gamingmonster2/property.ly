@@ -25,13 +25,14 @@ export async function POST(request: Request) {
 
   const user = await db
     .prepare(
-      "SELECT id, email, name, password_hash, salt FROM users WHERE email = ?"
+      "SELECT id, email, name, role, password_hash, salt FROM users WHERE email = ?"
     )
     .bind(email)
     .first<{
       id: number;
       email: string;
       name: string;
+      role: "user" | "admin";
       password_hash: string;
       salt: string;
     }>();
@@ -57,6 +58,6 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    user: { id: user.id, email: user.email, name: user.name },
+    user: { id: user.id, email: user.email, name: user.name, role: user.role ?? "user" },
   });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getDB } from "@/lib/db";
+import { getAdminFromRequest } from "@/lib/auth";
 import { convertToUsd } from "@/lib/format";
 
 const MAX_IMAGES_PER_LISTING = 3;
@@ -40,10 +41,12 @@ function pick<T>(value: T | undefined | null, fallback: T): T {
 // Requires the X-Admin-Key header matching the ADMIN_INGEST_KEY secret.
 
 async function isAuthorized(request: Request): Promise<boolean> {
+  // Automation uses the secret header; the admin panel uses its signed session.
   const { env } = await getCloudflareContext({ async: true });
   const expectedKey = env.ADMIN_INGEST_KEY;
   const providedKey = request.headers.get("x-admin-key");
-  return Boolean(expectedKey && providedKey === expectedKey);
+  if (expectedKey && providedKey === expectedKey) return true;
+  return Boolean(await getAdminFromRequest(request));
 }
 
 // Lists active listings (id + external_id + source_url) for enrichment jobs.

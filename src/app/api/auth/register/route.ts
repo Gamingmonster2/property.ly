@@ -69,5 +69,8 @@ export async function POST(request: Request) {
     maxAge: 30 * 24 * 60 * 60,
   });
 
-  return NextResponse.json({ ok: true, user: { id: userId, email, name } });
+  return NextResponse.json({
+    ok: true,
+    user: { id: userId, email, name, role: "user" as const },
+  });
 }

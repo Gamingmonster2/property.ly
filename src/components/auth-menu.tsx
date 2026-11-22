@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FolderHeart, LogIn, LogOut, UserRound } from "lucide-react";
+import { FolderHeart, LogIn, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -10,10 +10,12 @@ interface Me {
   id: number;
   email: string;
   name: string;
+  role?: "user" | "admin";
 }
 
 export function AuthMenu() {
   const t = useTranslations("auth");
+  const tAdmin = useTranslations("admin");
   const [user, setUser] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -62,6 +64,18 @@ export function AuthMenu() {
           <FolderHeart className="size-4" />
           {t("dashboard")}
         </Button>
+        {user.role === "admin" && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hidden gap-2 text-gold lg:inline-flex"
+            nativeButton={false}
+            render={<Link href="/admin" />}
+          >
+            <ShieldCheck className="size-4" />
+            {tAdmin("title")}
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"

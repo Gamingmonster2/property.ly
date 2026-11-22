@@ -88,6 +88,7 @@ export interface SessionUser {
   id: number;
   email: string;
   name: string;
+  role: "user" | "admin";
 }
 
 export async function getUserByToken(
@@ -98,10 +99,24 @@ export async function getUserByToken(
   const db = await getDB();
   if (!db) return null;
   const row = await db
-    .prepare("SELECT id, email, name FROM users WHERE id = ?")
+    .prepare("SELECT id, email, name, role FROM users WHERE id = ?")
     .bind(userId)
     .first<SessionUser>();
   return row ?? null;
+}
+
+/** Returns the signed-in admin, or null for anonymous / regular users. */
+export async function getAdminFromRequest(
+  request: Request
+): Promise<SessionUser | null> {
+  const token = request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${SESSION_COOKIE}=`))
+    ?.slice(SESSION_COOKIE.length + 1);
+  const user = await getUserByToken(token ? decodeURIComponent(token) : null);
+  return user?.role === "admin" ? user : null;
 }
 
 export { SESSION_COOKIE };
