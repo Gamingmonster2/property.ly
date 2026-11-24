@@ -221,6 +221,28 @@ html[lang="en"] {
   }
 }
 
+/* Comfortable touch targets on phones and touch tablets. */
+@media (max-width: 1023px), (pointer: coarse) {
+  button,
+  [role="button"],
+  [data-slot="button"],
+  [data-slot="select-trigger"] {
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+  textarea,
+  [data-slot="input"] {
+    min-height: 44px;
+  }
+
+  [data-slot="button"],
+  [data-slot="select-trigger"],
+  button:has(> svg:only-child) {
+    min-width: 44px;
+  }
+}
+
 /* Arabic typography refinements */
 html[lang="ar"] body {
   letter-spacing: 0;

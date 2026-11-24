@@ -69,9 +69,9 @@ export function FiltersBar({ purpose, city, type, q, cities }: Props) {
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Select value={purpose} onValueChange={(v) => update({ purpose: v ?? "any" })}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="col-span-2 w-full sm:col-span-1">
             <SelectValue placeholder={t("form.purpose")} />
           </SelectTrigger>
           <SelectContent>
