@@ -10,6 +10,22 @@ export interface ListingFilters {
   offset?: number;
 }
 
+/**
+ * Cover source for a listing: the original ad's CDN link when we only store a
+ * URL (no bytes), otherwise the D1 blob endpoint.
+ */
+export function listingImageSrc(image: ImageRow | null): string | null {
+  if (!image) return null;
+  const url = image.url?.trim();
+  if (
+    url &&
+    (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/"))
+  ) {
+    return url;
+  }
+  return `/api/image/${image.id}`;
+}
+
 function mapRow(
   row: ListingRow,
   image: ImageRow | null,
@@ -35,7 +51,7 @@ function mapRow(
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
     areaSqm: row.area_sqm,
-    image: image ? `/api/image/${image.id}` : null,
+    image: listingImageSrc(image),
     imageId: image?.id ?? null,
     featured: row.source !== "user" || row.id % 3 === 0,
     sourceName: row.source_name,
@@ -194,7 +210,12 @@ export async function getListingImages(
 
 export async function getListingDetail(
   slug: string
-): Promise<{ card: ListingCard; imageIds: number[]; createdAt: string } | null> {
+): Promise<{
+  card: ListingCard;
+  imageIds: number[];
+  imageUrls: string[];
+  createdAt: string;
+} | null> {
   const db = await getDB();
   if (!db) return null;
 
@@ -213,6 +234,9 @@ export async function getListingDetail(
   return {
     card: mapRow(row, imgs.results[0] ?? null, false),
     imageIds: imgs.results.map((i) => i.id),
+    imageUrls: imgs.results
+      .map((i) => listingImageSrc(i))
+      .filter((u): u is string => Boolean(u)),
     createdAt: row.created_at,
   };
 }

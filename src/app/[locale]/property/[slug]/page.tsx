@@ -17,7 +17,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { TrackView } from "@/components/track-view";
 import { getListingDetail } from "@/lib/listings";
 import { formatNumber, formatPrice } from "@/lib/format";
-import { SITE, buildPageMetadata, listingImageUrl } from "@/lib/metadata";
+import { SITE, absoluteImageUrl, buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
   params,
@@ -28,7 +28,7 @@ export async function generateMetadata({
     return { title: "Property.ly" };
   }
 
-  const { card, imageIds } = detail;
+  const { card, imageUrls } = detail;
   const isAr = locale === "ar";
   const title = isAr ? card.titleAr : card.titleEn;
   const city = isAr ? card.cityAr : card.cityEn;
@@ -52,7 +52,7 @@ export async function generateMetadata({
     path: `/property/${slug}`,
     title,
     description: description.slice(0, 200),
-    image: imageIds.length > 0 ? listingImageUrl(imageIds[0]) : null,
+    image: absoluteImageUrl(imageUrls[0]),
     imageWidth: 640,
     imageHeight: 480,
     type: "website",
@@ -70,7 +70,7 @@ export default async function PropertyDetailPage({
 
   if (!detail) notFound();
 
-  const { card, imageIds, createdAt } = detail;
+  const { card, imageUrls, createdAt } = detail;
   const isAr = locale === "ar";
   const t = await getTranslations("detail");
   const featuredT = await getTranslations("featured");
@@ -98,7 +98,7 @@ export default async function PropertyDetailPage({
     "@type": "RealEstateListing",
     name: title,
     url: canonicalUrl,
-    image: imageIds.slice(0, 4).map((id) => listingImageUrl(id)),
+    image: imageUrls.slice(0, 4).map((url) => absoluteImageUrl(url)),
     description: description?.slice(0, 300) ?? title,
     datePosted: createdAt.includes("T") ? createdAt : createdAt.replace(" ", "T") + "Z",
     offers: card.price != null && card.currency
@@ -219,11 +219,11 @@ export default async function PropertyDetailPage({
           )}
 
           {/* Gallery */}
-          {imageIds.length > 0 && (
+          {imageUrls.length > 0 && (
             <div className="mt-6 overflow-hidden rounded-2xl border">
               <div className="relative aspect-[16/10]">
                 <Image
-                  src={`/api/image/${imageIds[0]}`}
+                  src={imageUrls[0]}
                   alt={title}
                   fill
                   priority
@@ -231,12 +231,12 @@ export default async function PropertyDetailPage({
                   className="object-cover"
                 />
               </div>
-              {imageIds.length > 1 && (
+              {imageUrls.length > 1 && (
                 <div className="grid grid-cols-4 gap-2 p-2">
-                  {imageIds.slice(1, 5).map((imgId) => (
-                    <div key={imgId} className="relative aspect-[4/3] overflow-hidden rounded-lg">
+                  {imageUrls.slice(1, 5).map((imgUrl) => (
+                    <div key={imgUrl} className="relative aspect-[4/3] overflow-hidden rounded-lg">
                       <Image
-                        src={`/api/image/${imgId}`}
+                        src={imgUrl}
                         alt=""
                         fill
                         sizes="25vw"

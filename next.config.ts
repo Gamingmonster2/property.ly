@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.pexels.com",
       },
+      // External cover links kept as-is from the source ads.
+      {
+        protocol: "https",
+        hostname: "**.os-cdn.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.opensooq.com",
+      },
     ],
   },
   turbopack: {

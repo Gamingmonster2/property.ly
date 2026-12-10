@@ -98,3 +98,9 @@ export function buildPageMetadata({
 export function listingImageUrl(imageId: number): string {
   return `${SITE.url}/api/image/${imageId}`;
 }
+
+/** Absolute URL for og:image / JSON-LD: leaves remote links untouched. */
+export function absoluteImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return url.startsWith("http") ? url : `${SITE.url}${url}`;
+}
