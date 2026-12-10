@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { getDB } from "@/lib/db";
 import { getCity, getCityCountry } from "@/data/cities";
 import { convertToUsd } from "@/lib/format";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { SESSION_COOKIE, getUserByToken } from "@/lib/auth";
 
 const PURPOSES = ["sale", "rent"];
 const TYPES = [
@@ -39,6 +39,13 @@ export async function POST(request: Request) {
     );
   }
 
+  // Only registered users (email + password) may publish listings.
+  const cookieStore = await cookies();
+  const user = await getUserByToken(cookieStore.get(SESSION_COOKIE)?.value);
+  if (!user) {
+    return NextResponse.json({ error: "auth_required" }, { status: 401 });
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -53,7 +60,7 @@ export async function POST(request: Request) {
 
   const purpose = String(body.purpose ?? "");
   const type = String(body.type ?? "");
-  const title = String(body.title ?? "").trim().slice(0, 300);
+  const title = String(body.title ?? "").trim().slice(0, 120);
   const description = String(body.description ?? "").trim().slice(0, 3000);
   const price = Number(body.price);
   const currency = String(body.currency ?? "LYD").slice(0, 3).toUpperCase();
@@ -73,6 +80,9 @@ export async function POST(request: Request) {
   if (title.length < 8) {
     return NextResponse.json({ error: "title_too_short" }, { status: 400 });
   }
+  if (/[<>]/.test(title)) {
+    return NextResponse.json({ error: "invalid_title" }, { status: 400 });
+  }
   if (!Number.isFinite(price) || price <= 0) {
     return NextResponse.json({ error: "invalid_price" }, { status: 400 });
   }
@@ -88,12 +98,7 @@ export async function POST(request: Request) {
   const typeLabel = TYPE_LABELS[type];
   const country = getCityCountry(city.key);
   const slug = `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-
-  // Optional: link the listing to a signed-in user
-  const cookieStore = await cookies();
-  const userId = await verifySessionToken(
-    cookieStore.get(SESSION_COOKIE)?.value
-  );
+  const userId = user.id;
 
   try {
     await db

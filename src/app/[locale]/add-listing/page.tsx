@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { AddListingForm } from "@/components/add-listing-form";
+import { SESSION_COOKIE, getUserByToken } from "@/lib/auth";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({
@@ -19,7 +22,13 @@ export async function generateMetadata({
   });
 }
 
-export default function AddListingPage() {
+export default async function AddListingPage() {
+  const cookieStore = await cookies();
+  const user = await getUserByToken(cookieStore.get(SESSION_COOKIE)?.value);
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
     <Suspense
       fallback={
