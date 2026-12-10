@@ -7,10 +7,22 @@ import {
   hashPassword,
   randomSalt,
 } from "@/lib/auth";
+import { REGISTRATION_OPEN } from "@/lib/config";
+import { consumeRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(request: Request) {
+  // Registration is temporarily paused (bot sign-ups while the flow is reviewed).
+  if (!REGISTRATION_OPEN) {
+    return NextResponse.json({ error: "registration_closed" }, { status: 403 });
+  }
+
+  const limited = await consumeRateLimit(request, "register", 5, 3600);
+  if (!limited.allowed) {
+    return rateLimitResponse(limited);
+  }
+
   const db = await getDB();
   if (!db) {
     return NextResponse.json({ error: "unavailable" }, { status: 503 });

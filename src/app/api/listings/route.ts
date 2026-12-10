@@ -4,6 +4,7 @@ import { getDB } from "@/lib/db";
 import { getCity, getCityCountry } from "@/data/cities";
 import { convertToUsd } from "@/lib/format";
 import { SESSION_COOKIE, getUserByToken } from "@/lib/auth";
+import { consumeRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 const PURPOSES = ["sale", "rent"];
 const TYPES = [
@@ -37,6 +38,16 @@ export async function POST(request: Request) {
       { error: "database_unavailable" },
       { status: 503 }
     );
+  }
+
+  // Anti-spam: at most one listing every two minutes and five per hour per IP.
+  const burst = await consumeRateLimit(request, "listing:burst", 1, 120);
+  if (!burst.allowed) {
+    return rateLimitResponse(burst);
+  }
+  const hourly = await consumeRateLimit(request, "listing:hour", 5, 3600);
+  if (!hourly.allowed) {
+    return rateLimitResponse(hourly);
   }
 
   // Only registered users (email + password) may publish listings.

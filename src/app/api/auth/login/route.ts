@@ -6,8 +6,15 @@ import {
   createSessionToken,
   hashPassword,
 } from "@/lib/auth";
+import { consumeRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  // Slow down password guessing: 10 attempts per IP per 15 minutes.
+  const limited = await consumeRateLimit(request, "login", 10, 900);
+  if (!limited.allowed) {
+    return rateLimitResponse(limited);
+  }
+
   const db = await getDB();
   if (!db) {
     return NextResponse.json({ error: "unavailable" }, { status: 503 });
