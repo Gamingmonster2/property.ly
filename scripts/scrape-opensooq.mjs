@@ -282,9 +282,11 @@ function parseCard(chunk, country) {
   if (daysAgo === null || daysAgo > 7) return null;
 
   const price = parsePrice(priceText);
+  // `country` is the TARGETS tuple: [subdomain, nameAr, nameEn, currency].
+  const subdomain = Array.isArray(country) ? country[0] : country;
   const sourceUrl = href
-    ? `https://${country}.opensooq.com${href}`
-    : `https://${country}.opensooq.com/ar/search/${externalId}`;
+    ? `https://${subdomain}.opensooq.com${href}`
+    : `https://${subdomain}.opensooq.com/ar/search/${externalId}`;
 
   return {
     external_id: externalId,
