@@ -63,9 +63,21 @@ async function coverFor(sourceUrl) {
 }
 
 async function main() {
-  const ids = process.argv.slice(2).map(Number).filter(Number.isInteger);
+  // `--latest N` picks the newest N listings that still have no image.
+  let ids;
+  if (process.argv[2] === "--latest") {
+    const limit = Math.max(1, Number(process.argv[3] ?? 10) || 10);
+    ids = sql(
+      `SELECT l.id FROM listings l
+       WHERE NOT EXISTS (SELECT 1 FROM images i WHERE i.listing_id = l.id)
+       ORDER BY l.created_at DESC, l.id DESC LIMIT ${limit}`
+    ).map((r) => r.id);
+  } else {
+    ids = process.argv.slice(2).map(Number).filter(Number.isInteger);
+  }
+
   if (ids.length === 0) {
-    console.error("usage: node scripts/link-cover-images.mjs <listingId> [...]");
+    console.error("usage: node scripts/link-cover-images.mjs <listingId> [...] | --latest [N]");
     process.exit(1);
   }
 
